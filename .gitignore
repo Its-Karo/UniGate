@@ -1,0 +1,34 @@
+# OS & Tooling
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.claude-flow/
+.codegraph/
+
+# Build artifacts
+*.exe
+*.old.exe
+bin/
+obj/
+out/
+dist/
+
+# Android & Gradle
+.gradle/
+build/
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+.navigation/
+captures/
+
+# Visual Studio / Rider / VSCode
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
