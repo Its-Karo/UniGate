@@ -87,6 +87,21 @@ public class DarkDialogForm : Form
         Theme.ApplyWindowChrome(Handle, refreshFrame: false);
     }
 
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg is 0x0085 /* WM_NCPAINT */ or 0x00AE /* WM_NCUAHDRAWCAPTION */ or 0x00AF /* WM_NCUAHDRAWFRAME */)
+        {
+            m.Result = IntPtr.Zero;
+            return;
+        }
+        if (m.Msg == 0x0086 /* WM_NCACTIVATE */)
+        {
+            m.Result = (IntPtr)1;
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
     protected override void OnTextChanged(EventArgs e)
     {
         base.OnTextChanged(e);

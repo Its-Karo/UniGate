@@ -23,6 +23,10 @@ public class MainForm : Form
 
     private const int WM_NCCALCSIZE = 0x0083;
     private const int WM_NCHITTEST = 0x0084;
+    private const int WM_NCPAINT = 0x0085;
+    private const int WM_NCACTIVATE = 0x0086;
+    private const int WM_NCUAHDRAWCAPTION = 0x00AE;
+    private const int WM_NCUAHDRAWFRAME = 0x00AF;
     private const int HTCLIENT = 1;
     private const int HTCAPTION = 2;
     private const int HTLEFT = 10;
@@ -117,10 +121,11 @@ public class MainForm : Form
         get
         {
             var cp = base.CreateParams;
-            cp.Style |= 0x00040000 /* WS_THICKFRAME */
-                      | 0x00020000 /* WS_MINIMIZEBOX */
-                      | 0x00010000 /* WS_MAXIMIZEBOX */
-                      | 0x00080000 /* WS_SYSMENU */;
+            cp.Style = (cp.Style & ~0x00C00000 /* WS_CAPTION */)
+                     | 0x00040000 /* WS_THICKFRAME */
+                     | 0x00020000 /* WS_MINIMIZEBOX */
+                     | 0x00010000 /* WS_MAXIMIZEBOX */
+                     | 0x00080000 /* WS_SYSMENU */;
             return cp;
         }
     }
@@ -133,6 +138,19 @@ public class MainForm : Form
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg is WM_NCPAINT or WM_NCUAHDRAWCAPTION or WM_NCUAHDRAWFRAME)
+        {
+            m.Result = IntPtr.Zero;
+            return;
+        }
+
+        if (m.Msg == WM_NCACTIVATE)
+        {
+            m.Result = (IntPtr)1;
+            Invalidate();
+            return;
+        }
+
         if (m.Msg == WM_NCCALCSIZE && m.WParam != IntPtr.Zero)
         {
             if (Theme.IsZoomed(Handle))
