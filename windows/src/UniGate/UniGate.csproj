@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\unigate.ico</ApplicationIcon>
+    <RootNamespace>UniGate</RootNamespace>
+    <AssemblyName>UniGate</AssemblyName>
+    <Version>2.0.0</Version>
+    <Authors>Karo</Authors>
+    <Company>Karo</Company>
+    <Copyright>Copyright © 2026 Karo</Copyright>
+    <Product>UniGate by Karo</Product>
+    <Description>Campus Wi-Fi and quota manager for Urmia University, designed and built by Karo.</Description>
+    <PackageProjectUrl>https://github.com/Its-Karo/UniGate</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Its-Karo/UniGate</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\unigate.ico" />
+    <InternalsVisibleTo Include="UniGate.Tests" />
+  </ItemGroup>
+</Project>

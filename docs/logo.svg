@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111724" />
+      <stop offset="100%" stop-color="#0A0D13" />
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#52DCC5" />
+      <stop offset="100%" stop-color="#34D3B8" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#bgGrad)" stroke="#34D3B8" stroke-opacity="0.58" stroke-width="0.65" />
+  <g stroke="#E7EBF3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="6.4" y1="6.2" x2="6.4" y2="17.8" stroke-width="1.85" />
+    <line x1="7.1" y1="12" x2="12.6" y2="6.4" stroke-width="1.75" />
+    <line x1="7.1" y1="12" x2="12.6" y2="17.6" stroke-width="1.75" />
+  </g>
+  <circle cx="12" cy="12" r="1.05" fill="#52DCC5" />
+  <g stroke="url(#tealGrad)" stroke-linecap="round" fill="none" stroke-width="1.25">
+    <path d="M 13.727 9.725 A 3.4 3.4 0 0 1 13.727 14.275" />
+    <path d="M 15.510 8.119 A 5.8 5.8 0 0 1 15.510 15.881" />
+  </g>
+</svg>

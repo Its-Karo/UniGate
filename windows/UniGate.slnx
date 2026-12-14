@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UniGate/UniGate.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UniGate.Tests/UniGate.Tests.csproj" />
+  </Folder>
+</Solution>

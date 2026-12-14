@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v2.0.0)'
+        required: true
+        default: 'v2.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test Windows
+        run: dotnet test windows/UniGate.slnx -c Release -m:1
+      - name: Publish Portable (Self-Contained Single-File)
+        run: |
+          dotnet publish windows/src/UniGate -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o stage/win-portable
+          Copy-Item LICENSE, THIRD_PARTY_LICENSES.md stage/win-portable/
+          $p = Start-Process -FilePath ".\stage\win-portable\UniGate.exe" -ArgumentList "--selftest" -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Self-test failed" }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Compress-Archive -Path stage/win-portable/* -DestinationPath out/UniGate-Windows-win-x64-portable.zip -Force
+      - name: Publish Framework-Dependent (.NET 10)
+        run: |
+          dotnet publish windows/src/UniGate -c Release -o stage/win-fx -p:DebugType=None
+          Copy-Item LICENSE, THIRD_PARTY_LICENSES.md stage/win-fx/
+          Compress-Archive -Path stage/win-fx/* -DestinationPath out/UniGate-Windows-win-x64-dotnet10.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: out/*.zip
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test & Build Android APKs
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug assembleRelease
+      - name: Package Android APKs
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/UniGate-Android-debug.apk
+          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+            "$APKSIGNER" sign --ks release.jks --ks-pass env:KEYSTORE_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS --out out/UniGate-Android-release-signed.apk "$UNSIGNED"
+            rm -f release.jks
+          else
+            cp "$UNSIGNED" out/UniGate-Android-release-unsigned.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: out/*.apk
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Linux
+        run: python3 -m unittest discover -s linux
+      - name: Package Linux Tarball
+        run: |
+          mkdir -p stage/UniGate-Linux/assets out
+          cp linux/unigate.py linux/unigate.desktop linux/install.sh LICENSE THIRD_PARTY_LICENSES.md stage/UniGate-Linux/
+          cp linux/assets/unigate.png stage/UniGate-Linux/assets/unigate.png
+          chmod +x stage/UniGate-Linux/install.sh
+          tar -czf out/UniGate-Linux.tar.gz -C stage UniGate-Linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: out/*.tar.gz
+
+  apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode Project
+        working-directory: apple
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build macOS (.app)
+        working-directory: apple
+        run: |
+          xcodebuild -project UniGate.xcodeproj -target UniGate-macOS -configuration Release -sdk macosx CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build-macos" build
+          mkdir -p ../out
+          ditto -c -k --sequesterRsrc --keepParent "build-macos/Release/UniGate.app" "../out/UniGate-macOS-unsigned.zip"
+      - name: Build iOS (.ipa)
+        working-directory: apple
+        run: |
+          xcodebuild -project UniGate.xcodeproj -target UniGate-iOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build-ios" build
+          mkdir -p payload-stage/Payload ../out
+          cp -R "build-ios/Release-iphoneos/UniGate.app" payload-stage/Payload/
+          (cd payload-stage && zip -r ../../out/UniGate-iOS-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apple
+          path: out/*
+
+  publish:
+    needs: [windows, android, linux, apple]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: UniGate ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: artifacts/**/*

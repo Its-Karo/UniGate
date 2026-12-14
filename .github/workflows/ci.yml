@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test Windows
+        run: dotnet test windows/UniGate.slnx -c Release -m:1
+      - name: Publish & Self-test
+        run: |
+          dotnet publish windows/src/UniGate -c Release -o dist/windows --no-restore -p:DebugType=None
+          $p = Start-Process -FilePath ".\dist\windows\UniGate.exe" -ArgumentList "--selftest" -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Self-test failed with $($p.ExitCode)" }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test & Assemble Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Linux
+        run: python3 -m unittest discover -s linux
+
+  apple:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build for macOS
+        run: xcodebuild -project UniGate.xcodeproj -target UniGate-macOS -configuration Debug -sdk macosx CODE_SIGNING_ALLOWED=NO build
+      - name: Build for iOS Simulator
+        run: xcodebuild -project UniGate.xcodeproj -target UniGate-iOS -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build

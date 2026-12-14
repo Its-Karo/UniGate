@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">UniGate</string>
+    <string name="tile_label">UniGate</string>
+    <string name="channel_name">UniGate Active Session</string>
+    <string name="channel_description">Ongoing university internet connection and heartbeat monitor</string>
+    <string name="action_smart_connect">Smart Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+</resources>

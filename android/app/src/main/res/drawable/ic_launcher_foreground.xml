@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Karo 'K' Gateway Monogram -->
+    <path
+        android:pathData="M29.36,28.48 L29.36,79.52"
+        android:strokeColor="#E7EBF3"
+        android:strokeWidth="8.14"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M32.44,54.00 L56.64,29.36"
+        android:strokeColor="#E7EBF3"
+        android:strokeWidth="7.7"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M32.44,54.00 L56.64,78.64"
+        android:strokeColor="#E7EBF3"
+        android:strokeWidth="7.7"
+        android:strokeLineCap="round" />
+    <!-- Gateway Node -->
+    <path
+        android:fillColor="#52DCC5"
+        android:pathData="M49.38,54 A4.62,4.62 0 1,0 58.62,54 A4.62,4.62 0 1,0 49.38,54 Z" />
+    <!-- Signal Waves -->
+    <path
+        android:pathData="M61.60,43.99 A14.96,14.96 0 0,1 61.60,64.01"
+        android:strokeColor="#34D3B8"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M69.44,36.92 A25.52,25.52 0 0,1 69.44,71.08"
+        android:strokeColor="#34D3B8"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+</vector>

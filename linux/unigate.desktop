@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=UniGate
+Comment=Campus Wi-Fi & quota manager for Urmia University (by Karo)
+Exec=unigate
+Icon=unigate
+Terminal=false
+Type=Application
+Categories=Network;Utility;
+Keywords=wifi;campus;urmia;gateway;unigate;karo;
