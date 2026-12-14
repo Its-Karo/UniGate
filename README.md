@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="96" height="96" alt="UniGate by Karo logo">
+<img src="docs/logo.png" width="96" height="96" alt="UniGate by Karo logo">
 
 # UniGate
 
@@ -11,7 +11,11 @@
 
 [Install](#install-from-releases) · [Windows](#windows) · [Android](#android) · [Linux](#linux) · [iOS & macOS](#ios-and-macos) · [Build & Releases](#build-from-source) · [License](#license)
 
-<img src="docs/windows.png" width="960" alt="UniGate on Windows showing active account, remaining quota and account pool">
+<img src="docs/windows-ui.png" width="960" alt="UniGate on Windows with custom dark title bar, Karo branding, active account and quota pool">
+
+<br>
+
+<img src="docs/about-ui.png" width="420" alt="UniGate About & Licenses dialog crafted by Karo">
 
 </div>
 
